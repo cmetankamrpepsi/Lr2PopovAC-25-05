@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="../../../../../../source/repos/PipelineLab/PipelineLab/PipelineLab.vcxproj" Id="18e2b928-145b-4cc9-8f9c-2727b628d886" />
+  <Project Path="lr1popovas2505/PipelineLab.vcxproj" Id="18e2b928-145b-4cc9-8f9c-2727b628d886" />
 </Solution>
