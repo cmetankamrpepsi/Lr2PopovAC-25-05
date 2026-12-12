@@ -438,7 +438,8 @@ void GTS::loadData() {
     decltype(pipes) loadedPipes;
     decltype(stations) loadedStations;
     bool readingStations = false;
-    int maxId = 0;
+    int maxPipeId = 0;
+    int maxCSId = 0;
     int lineNumber = 1;
     while (getline(in, line)) {
         ++lineNumber;
@@ -453,17 +454,13 @@ void GTS::loadData() {
         char extra;
         bool valid = false;
         if (splitRecord(line, id, name, fields)) {
-            if (loadedPipes.contains(id) || loadedStations.contains(id)) {
-                cout << "Ошибка загрузки: повтор ID " << id << " в строке " << lineNumber << '\n';
-                return;
-            }
             if (readingStations) {
                 int total, active, stationClass;
                 if (fields >> total >> active >> stationClass && !(fields >> extra) &&
                     total >= 1 && total <= 100 && active >= 0 && active <= total &&
                     stationClass >= 1 && stationClass <= 3) {
-                    loadedStations.try_emplace(id, id, name, total, active, stationClass);
-                    valid = true;
+                    valid = loadedStations.try_emplace(id, id, name, total, active, stationClass).second;
+                    if (valid) maxCSId = max(maxCSId, id);
                 }
             } else {
                 double length;
@@ -471,8 +468,8 @@ void GTS::loadData() {
                 if (fields >> length >> diameter >> repair && !(fields >> extra) &&
                     isfinite(length) && length > 0 && length <= 100000 &&
                     diameter >= 1 && diameter <= 100000 && (repair == 0 || repair == 1)) {
-                    loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1);
-                    valid = true;
+                    valid = loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1).second;
+                    if (valid) maxPipeId = max(maxPipeId, id);
                 }
             }
         }
@@ -480,7 +477,6 @@ void GTS::loadData() {
             cout << "Ошибка загрузки: некорректная запись в строке " << lineNumber << '\n';
             return;
         }
-        maxId = max(maxId, id);
     }
     if (in.bad() || !in.eof() || !readingStations) {
         cout << "Ошибка загрузки: не удалось прочитать обе секции\n";
@@ -489,6 +485,7 @@ void GTS::loadData() {
 
     pipes.swap(loadedPipes);
     stations.swap(loadedStations);
-    reserveId(maxId);
+    Pipe::reserveId(maxPipeId);
+    CS::reserveId(maxCSId);
     cout << "Загружено. Труб: " << pipes.size() << ", КС: " << stations.size() << '\n';
 }

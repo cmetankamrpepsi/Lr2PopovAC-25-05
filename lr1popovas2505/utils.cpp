@@ -26,18 +26,6 @@ bool initLogFile() {
     return g_logFile.is_open();
 }
 
-static int nextId = 1;
-
-int generateId() {
-    if (nextId == numeric_limits<int>::max())
-        throw overflow_error("Закончились доступные ID объектов");
-    return nextId++;
-}
-
-void reserveId(int id) {
-    nextId = id + 1;
-}
-
 static string readInputLine() {
     string line;
     if (!getline(cin, line)) throw EndOfInput{};

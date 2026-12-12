@@ -2,6 +2,12 @@
 #include <string>
 
 class CS {
+    friend class GTS;
+
+    static int nextId;
+    static int generateId();
+    static void reserveId(int maxId);
+
     int id;
     std::string CS_name;
     int workshops_numbers;

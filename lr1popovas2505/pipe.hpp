@@ -2,6 +2,12 @@
 #include <string>
 
 class Pipe {
+    friend class GTS;
+
+    static int nextId;
+    static int generateId();
+    static void reserveId(int maxId);
+
     int id;
     std::string kilometer_mark;
     double length;

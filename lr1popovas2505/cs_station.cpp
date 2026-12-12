@@ -1,8 +1,22 @@
 #include "cs_station.hpp"
 #include "utils.hpp"
 #include <iostream>
+#include <limits>
+#include <stdexcept>
 
 using namespace std;
+
+int CS::nextId = 1;
+
+int CS::generateId() {
+    if (nextId == numeric_limits<int>::max())
+        throw overflow_error("Закончились доступные ID объектов");
+    return nextId++;
+}
+
+void CS::reserveId(int maxId) {
+    nextId = maxId + 1;
+}
 
 CS::CS(const string& name, int workshops, int working, int station)
     : id(generateId()), CS_name(name), workshops_numbers(workshops),

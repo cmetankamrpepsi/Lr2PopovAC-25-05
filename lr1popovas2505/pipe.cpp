@@ -1,8 +1,22 @@
 #include "pipe.hpp"
 #include "utils.hpp"
 #include <iostream>
+#include <limits>
+#include <stdexcept>
 
 using namespace std;
+
+int Pipe::nextId = 1;
+
+int Pipe::generateId() {
+    if (nextId == numeric_limits<int>::max())
+        throw overflow_error("Закончились доступные ID объектов");
+    return nextId++;
+}
+
+void Pipe::reserveId(int maxId) {
+    nextId = maxId + 1;
+}
 
 Pipe::Pipe(const string& km, double len, int diam, bool repair)
     : id(generateId()), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {}
