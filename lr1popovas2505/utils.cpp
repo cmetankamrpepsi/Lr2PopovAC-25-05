@@ -26,19 +26,16 @@ bool initLogFile() {
     return g_logFile.is_open();
 }
 
-int& nextObjectId() {
-    static int nextId = 1;
-    return nextId;
-}
+static int nextId = 1;
 
 int generateId() {
-    if (nextObjectId() == numeric_limits<int>::max())
+    if (nextId == numeric_limits<int>::max())
         throw overflow_error("Закончились доступные ID объектов");
-    return nextObjectId()++;
+    return nextId++;
 }
 
 void reserveId(int id) {
-    if (id >= nextObjectId()) nextObjectId() = id + 1;
+    nextId = id + 1;
 }
 
 static string readInputLine() {
@@ -51,33 +48,27 @@ static string readInputLine() {
     return line;
 }
 
-int get_int_Input(const string& prompt, int min_val, int max_val) {
-    while (true) {
-        cout << prompt << endl;
-        string line = readInputLine();
-        stringstream ss(line);
-        int value;
-        char extra;
-        if (ss >> value && !(ss >> extra) && value >= min_val && value <= max_val) {
-            return value;
-        }
-        cout << "Ошибка. Введите целое число от " << min_val << " до " << max_val << ".\n";
-    }
-}
-
-double get_double_Input(const string& prompt, double min_val, double max_val) {
+template<typename T>
+static T readNumber(const string& prompt, T minimum, T maximum) {
     while (true) {
         cout << prompt << endl;
         string line = readInputLine();
         replace(line.begin(), line.end(), ',', '.');
-        stringstream ss(line);
-        double value;
+        stringstream input(line);
+        T value;
         char extra;
-        if (ss >> value && !(ss >> extra) && value >= min_val && value <= max_val) {
+        if (input >> value && !(input >> extra) && value >= minimum && value <= maximum)
             return value;
-        }
-        cout << "Ошибка. Введите число от " << min_val << " до " << max_val << ".\n";
+        cout << "Ошибка. Введите число от " << minimum << " до " << maximum << ".\n";
     }
+}
+
+int get_int_Input(const string& prompt, int minimum, int maximum) {
+    return readNumber(prompt, minimum, maximum);
+}
+
+double get_double_Input(const string& prompt, double minimum, double maximum) {
+    return readNumber(prompt, minimum, maximum);
 }
 
 string get_string_Input(const string& prompt) {

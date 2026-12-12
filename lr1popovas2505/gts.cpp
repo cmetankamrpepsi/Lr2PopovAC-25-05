@@ -453,12 +453,17 @@ void GTS::loadData() {
         char extra;
         bool valid = false;
         if (splitRecord(line, id, name, fields)) {
+            if (loadedPipes.contains(id) || loadedStations.contains(id)) {
+                cout << "Ошибка загрузки: повтор ID " << id << " в строке " << lineNumber << '\n';
+                return;
+            }
             if (readingStations) {
                 int total, active, stationClass;
                 if (fields >> total >> active >> stationClass && !(fields >> extra) &&
                     total >= 1 && total <= 100 && active >= 0 && active <= total &&
                     stationClass >= 1 && stationClass <= 3) {
-                    valid = loadedStations.try_emplace(id, id, name, total, active, stationClass).second;
+                    loadedStations.try_emplace(id, id, name, total, active, stationClass);
+                    valid = true;
                 }
             } else {
                 double length;
@@ -466,7 +471,8 @@ void GTS::loadData() {
                 if (fields >> length >> diameter >> repair && !(fields >> extra) &&
                     isfinite(length) && length > 0 && length <= 100000 &&
                     diameter >= 1 && diameter <= 100000 && (repair == 0 || repair == 1)) {
-                    valid = loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1).second;
+                    loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1);
+                    valid = true;
                 }
             }
         }
