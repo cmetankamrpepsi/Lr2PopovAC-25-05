@@ -269,9 +269,8 @@ void GTS::redactCS(set<int>& targets) {
     }
 }
 
-static bool showAll(const string& objName) {
-    cout << "\nРедактирование " << objName << "\n";
-    cout << "1. Посмотреть все " << objName << "\n";
+static bool showAll() {
+    cout << "\n1. Показать все объекты\n";
     cout << "2. Поиск по фильтру\n";
     return get_int_Input("Выберите: ", 1, 2) == 1;
 }
@@ -314,7 +313,7 @@ static Action chooseAction(const set<int>& found, const string& objName, set<int
 
 void GTS::batchPipeOperations() {
     set<int> found;
-    if (showAll("труб")) {
+    if (showAll()) {
         for (const auto& entry : pipes) found.insert(entry.first);
         if (found.empty()) cout << "труб нет\n";
     } else {
@@ -347,7 +346,7 @@ void GTS::batchPipeOperations() {
 
 void GTS::batchCSOperations() {
     set<int> found;
-    if (showAll("КС")) {
+    if (showAll()) {
         for (const auto& entry : stations) found.insert(entry.first);
         if (found.empty()) cout << "КС нет\n";
     } else {
