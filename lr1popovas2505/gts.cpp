@@ -162,7 +162,7 @@ set<int> GTS::searchCS() {
     return {};
 }
 
-void GTS::redactPipes(set<int>& targets) {
+void GTS::redactPipes(const set<int>& targets) {
     cout << "\nОперация для выбранных труб:\n";
     cout << "1. Изменить название (добавить префикс)\n";
     cout << "2. Изменить длину\n";
@@ -174,44 +174,37 @@ void GTS::redactPipes(set<int>& targets) {
     case 1: {
         string prefix = get_string_Input("Префикс для названия: ");
         for (int id : targets) {
-            auto it = pipes.find(id);
-            if (it != pipes.end())
-                it->second.setKilometerMark(prefix + it->second.getKilometerMark());
+            auto& pipe = pipes.at(id);
+            pipe.setKilometerMark(prefix + pipe.getKilometerMark());
         }
         cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 2: {
         double len = get_double_Input("Новая длина: ", 0.000001, 100000);
-        for (int id : targets) {
-            auto it = pipes.find(id);
-            if (it != pipes.end()) it->second.setLength(len);
-        }
+        for (int id : targets)
+            pipes.at(id).setLength(len);
         cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 3: {
         int d = get_int_Input("Новый диаметр: ", 1, 100000);
-        for (int id : targets) {
-            auto it = pipes.find(id);
-            if (it != pipes.end()) it->second.setDiameter(d);
-        }
+        for (int id : targets)
+            pipes.at(id).setDiameter(d);
         cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 4: {
         int r = get_int_Input("Новый статус (1 - В ремонте, 0 - В работе): ", 0, 1);
-        for (int id : targets) {
-            auto it = pipes.find(id);
-            if (it != pipes.end()) it->second.setInRepair(r == 1);
-        }
+        for (int id : targets)
+            pipes.at(id).setInRepair(r == 1);
         cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     }
 }
 
-void GTS::redactCS(set<int>& targets) {
+void GTS::redactCS(const set<int>& targets) {
     cout << "\nОперация для выбранных КС:\n";
     cout << "1. Изменить название (добавить префикс)\n";
     cout << "2. Изменить общее количество цехов\n";
@@ -223,9 +216,8 @@ void GTS::redactCS(set<int>& targets) {
     case 1: {
         string prefix = get_string_Input("Префикс для названия: ");
         for (int id : targets) {
-            auto it = stations.find(id);
-            if (it != stations.end())
-                it->second.setName(prefix + it->second.getName());
+            auto& station = stations.at(id);
+            station.setName(prefix + station.getName());
         }
         cout << "Обновлено КС: " << targets.size() << '\n';
         break;
@@ -233,12 +225,10 @@ void GTS::redactCS(set<int>& targets) {
     case 2: {
         int w = get_int_Input("Новое общее количество цехов: ", 1, 100);
         for (int id : targets) {
-            auto it = stations.find(id);
-            if (it != stations.end()) {
-                it->second.setWorkshopsNumbers(w);
-                if (it->second.getWorkWorkshopNumbers() > w)
-                    it->second.setWorkWorkshopNumbers(w);
-            }
+            auto& station = stations.at(id);
+            station.setWorkshopsNumbers(w);
+            if (station.getWorkWorkshopNumbers() > w)
+                station.setWorkWorkshopNumbers(w);
         }
         cout << "Обновлено КС: " << targets.size() << '\n';
         break;
@@ -246,23 +236,16 @@ void GTS::redactCS(set<int>& targets) {
     case 3: {
         int w = get_int_Input("Новое количество работающих цехов: ", 0, 100);
         for (int id : targets) {
-            auto it = stations.find(id);
-            if (it != stations.end()) {
-                if (w <= it->second.getWorkshopsNumbers())
-                    it->second.setWorkWorkshopNumbers(w);
-                else
-                    it->second.setWorkWorkshopNumbers(it->second.getWorkshopsNumbers());
-            }
+            auto& station = stations.at(id);
+            station.setWorkWorkshopNumbers(min(w, station.getWorkshopsNumbers()));
         }
         cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
     case 4: {
         int cls = get_int_Input("Новый класс станции (1-3): ", 1, 3);
-        for (int id : targets) {
-            auto it = stations.find(id);
-            if (it != stations.end()) it->second.setStationClass(cls);
-        }
+        for (int id : targets)
+            stations.at(id).setStationClass(cls);
         cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
@@ -275,9 +258,8 @@ static bool showAll() {
     return get_int_Input("Выберите: ", 1, 2) == 1;
 }
 
-enum class Action { Cancel, Delete, Edit, BatchEdit };
-
-static Action chooseAction(const set<int>& found, const string& objName, set<int>& targets) {
+// 0 — отмена, 1 — удаление, 2 — индивидуальное редактирование, 3 — пакетное.
+static int chooseAction(const set<int>& found, const string& objName, set<int>& targets) {
     cout << "\n1. Редактировать все\n";
     cout << "2. Редактировать по ID\n";
     cout << "3. Удалить все\n";
@@ -285,7 +267,7 @@ static Action chooseAction(const set<int>& found, const string& objName, set<int
     cout << "0. Отмена\n";
     int act = get_int_Input("Выберите действие: ", 0, 4);
 
-    if (act == 0) return Action::Cancel;
+    if (act == 0) return 0;
 
     if (act == 1 || act == 3) {
         targets = found;
@@ -295,20 +277,20 @@ static Action chooseAction(const set<int>& found, const string& objName, set<int
 
     if (targets.empty()) {
         cout << "Ничего не выбрано\n";
-        return Action::Cancel;
+        return 0;
     }
 
-    if (act == 3 || act == 4) return Action::Delete;
-    if (targets.size() == 1) return Action::Edit;
-    if (act == 1) return Action::BatchEdit;
+    if (act == 3 || act == 4) return 1;
+    if (targets.size() == 1) return 2;
+    if (act == 1) return 3;
 
     cout << "1. Пакетное редактирование выбранных объектов\n";
     cout << "2. Индивидуальное редактирование каждого объекта\n";
     cout << "0. Отмена\n";
     int mode = get_int_Input("Выберите режим: ", 0, 2);
-    if (mode == 1) return Action::BatchEdit;
-    if (mode == 2) return Action::Edit;
-    return Action::Cancel;
+    if (mode == 1) return 3;
+    if (mode == 2) return 2;
+    return 0;
 }
 
 void GTS::batchPipeOperations() {
@@ -326,13 +308,13 @@ void GTS::batchPipeOperations() {
     for (int id : found) printPipe(pipes.at(id));
 
     set<int> targets;
-    Action action = chooseAction(found, "труб", targets);
-    if (action == Action::Delete) {
+    int action = chooseAction(found, "труб", targets);
+    if (action == 1) {
         for (int id : targets) pipes.erase(id);
         cout << "Удалено труб: " << targets.size() << '\n';
-    } else if (action == Action::BatchEdit) {
+    } else if (action == 3) {
         redactPipes(targets);
-    } else if (action == Action::Edit) {
+    } else if (action == 2) {
         for (int id : targets) {
             auto& object = pipes.at(id);
             if (targets.size() > 1) {
@@ -359,13 +341,13 @@ void GTS::batchCSOperations() {
     for (int id : found) printCS(stations.at(id));
 
     set<int> targets;
-    Action action = chooseAction(found, "КС", targets);
-    if (action == Action::Delete) {
+    int action = chooseAction(found, "КС", targets);
+    if (action == 1) {
         for (int id : targets) stations.erase(id);
         cout << "Удалено КС: " << targets.size() << '\n';
-    } else if (action == Action::BatchEdit) {
+    } else if (action == 3) {
         redactCS(targets);
-    } else if (action == Action::Edit) {
+    } else if (action == 2) {
         for (int id : targets) {
             auto& object = stations.at(id);
             if (targets.size() > 1) {
@@ -385,14 +367,14 @@ void GTS::saveData() {
     out << setprecision(numeric_limits<double>::max_digits10);
     out << "PIPES\n";
     for (const auto& [id, p] : pipes) {
-        out << p.getId() << " " << p.getKilometerMark() << " "
-            << p.getLength() << " " << p.getDiameter() << " "
+        out << p.getId() << '\n' << p.getKilometerMark() << '\n'
+            << p.getLength() << '\n' << p.getDiameter() << '\n'
             << p.isInRepair() << "\n";
     }
     out << "STATIONS\n";
     for (const auto& [id, c] : stations) {
-        out << c.getId() << " " << c.getName() << " "
-            << c.getWorkshopsNumbers() << " " << c.getWorkWorkshopNumbers() << " "
+        out << c.getId() << '\n' << c.getName() << '\n'
+            << c.getWorkshopsNumbers() << '\n' << c.getWorkWorkshopNumbers() << '\n'
             << c.getStationClass() << "\n";
     }
     out.close();
@@ -400,27 +382,10 @@ void GTS::saveData() {
 }
 
 
-static bool splitRecord(const string& line, int& id, string& name, istringstream& fields) {
-    istringstream record(line);
-    char separator;
-    string rest;
-    if (!(record >> id) || id <= 0 || id == numeric_limits<int>::max() ||
-        !record.get(separator) || (separator != ' ' && separator != '\t') ||
-        !getline(record, rest))
-        return false;
-
-    size_t boundary = rest.size();
-    for (int i = 0; i < 3; ++i) {
-        if (boundary == 0) return false;
-        size_t end = rest.find_last_not_of(" \t", boundary - 1);
-        if (end == string::npos) return false;
-        boundary = rest.find_last_of(" \t", end);
-        if (boundary == string::npos) return false;
-    }
-
-    name = rest.substr(0, boundary);
-    fields.str(rest.substr(boundary + 1));
-    return !name.empty();
+static istringstream readField(istream& in) {
+    string line;
+    getline(in, line);
+    return istringstream(line);
 }
 
 void GTS::loadData() {
@@ -434,8 +399,8 @@ void GTS::loadData() {
         return;
     }
 
-    decltype(pipes) loadedPipes;
-    decltype(stations) loadedStations;
+    unordered_map<int, Pipe> loadedPipes;
+    unordered_map<int, CS> loadedStations;
     bool readingStations = false;
     int maxPipeId = 0;
     int maxCSId = 0;
@@ -447,15 +412,20 @@ void GTS::loadData() {
             continue;
         }
 
+        istringstream idField(line);
         int id;
         string name;
-        istringstream fields;
-        char extra;
         bool valid = false;
-        if (splitRecord(line, id, name, fields)) {
+        if (idField >> id && (idField >> ws).eof() &&
+            id > 0 && id < numeric_limits<int>::max() && getline(in, name) && !name.empty()) {
+            auto first = readField(in);
+            auto second = readField(in);
+            auto third = readField(in);
             if (readingStations) {
                 int total, active, stationClass;
-                if (fields >> total >> active >> stationClass && !(fields >> extra) &&
+                if (first >> total && (first >> ws).eof() &&
+                    second >> active && (second >> ws).eof() &&
+                    third >> stationClass && (third >> ws).eof() &&
                     total >= 1 && total <= 100 && active >= 0 && active <= total &&
                     stationClass >= 1 && stationClass <= 3) {
                     valid = loadedStations.try_emplace(id, id, name, total, active, stationClass).second;
@@ -464,7 +434,9 @@ void GTS::loadData() {
             } else {
                 double length;
                 int diameter, repair;
-                if (fields >> length >> diameter >> repair && !(fields >> extra) &&
+                if (first >> length && (first >> ws).eof() &&
+                    second >> diameter && (second >> ws).eof() &&
+                    third >> repair && (third >> ws).eof() &&
                     isfinite(length) && length > 0 && length <= 100000 &&
                     diameter >= 1 && diameter <= 100000 && (repair == 0 || repair == 1)) {
                     valid = loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1).second;
@@ -476,6 +448,7 @@ void GTS::loadData() {
             cout << "Ошибка загрузки: некорректная запись в строке " << lineNumber << '\n';
             return;
         }
+        lineNumber += 4;
     }
     if (in.bad() || !in.eof() || !readingStations) {
         cout << "Ошибка загрузки: не удалось прочитать обе секции\n";

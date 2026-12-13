@@ -2,11 +2,8 @@
 #include <string>
 
 class Pipe {
-    friend class GTS;
-
     static int nextId;
     static int generateId();
-    static void reserveId(int maxId);
 
     int id;
     std::string kilometer_mark;
@@ -14,6 +11,8 @@ class Pipe {
     int diameter;
     bool inRepair;
 public:
+    static void reserveId(int maxId);
+
     Pipe(const std::string& km, double len, int diam, bool repair);
     Pipe(int loadedId, const std::string& km, double len, int diam, bool repair);
 

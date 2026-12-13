@@ -2,11 +2,8 @@
 #include <string>
 
 class CS {
-    friend class GTS;
-
     static int nextId;
     static int generateId();
-    static void reserveId(int maxId);
 
     int id;
     std::string CS_name;
@@ -14,6 +11,8 @@ class CS {
     int work_workshop_numbers;
     int stationClass;
 public:
+    static void reserveId(int maxId);
+
     CS(const std::string& name, int workshops, int working, int station);
     CS(int loadedId, const std::string& name, int workshops, int working, int station);
 

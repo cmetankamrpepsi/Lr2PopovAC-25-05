@@ -25,6 +25,6 @@ private:
 
     std::set<int> searchPipes();
     std::set<int> searchCS();
-    void redactPipes(std::set<int>& targets);
-    void redactCS(std::set<int>& targets);
+    void redactPipes(const std::set<int>& targets);
+    void redactCS(const std::set<int>& targets);
 };
