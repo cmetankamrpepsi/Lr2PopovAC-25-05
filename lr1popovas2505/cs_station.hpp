@@ -1,21 +1,23 @@
+
 #pragma once
 #include <iosfwd>
 #include <string>
 
 class CS {
     static int nextId;
-    static int generateId();
 
     int id;
     std::string CS_name;
     int workshops_numbers;
     int work_workshop_numbers;
     int stationClass;
+
 public:
     static void resetIds() { nextId = 1; }
 
     CS(const std::string& name, int workshops, int working, int station);
     CS() = default;
+
     friend std::ostream& operator<<(std::ostream& out, const CS& object);
     friend std::istream& operator>>(std::istream& in, CS& object);
 
