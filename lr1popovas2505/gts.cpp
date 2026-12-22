@@ -8,10 +8,8 @@
 #include <iostream>
 #include <fstream>
 #include <algorithm>
-#include <cmath>
 #include <iomanip>
 #include <limits>
-#include <sstream>
 
 using namespace std;
 
@@ -107,7 +105,7 @@ set<int> GTS::searchPipes() {
     cout << "2. По признаку 'в ремонте'\n";
     cout << "3. По длине (диапазон)\n";
     cout << "4. По диаметру\n";
-    int filter = get_int_Input("Выберите вариант: ", 1, 4);
+    int filter = readNumber<int>("Выберите вариант: ", 1, 4);
 
     switch (filter) {
     case 1: {
@@ -115,17 +113,17 @@ set<int> GTS::searchPipes() {
         return findByFilter(pipes, checkPipeName, name);
     }
     case 2: {
-        int rep = get_int_Input("Искать трубы:\n1. В ремонте\n2. В работе\nВыбор: ", 1, 2);
+        int rep = readNumber<int>("Искать трубы:\n1. В ремонте\n2. В работе\nВыбор: ", 1, 2);
         bool targetRepair = (rep == 1);
         return findByFilter(pipes, checkRepair, targetRepair);
     }
     case 3: {
-        double minLen = get_double_Input("Минимальная длина: ", 0, 100000);
-        double maxLen = get_double_Input("Максимальная длина: ", minLen, 100000);
+        double minLen = readNumber<double>("Минимальная длина: ", 0, 100000);
+        double maxLen = readNumber<double>("Максимальная длина: ", minLen, 100000);
         return findByFilter(pipes, checkLength, Range{minLen, maxLen});
     }
     case 4: {
-        int d = get_int_Input("Диаметр: ", 1, 100000);
+        int d = readNumber<int>("Диаметр: ", 1, 100000);
         return findByFilter(pipes, checkDiameter, d);
     }
     }
@@ -142,7 +140,7 @@ set<int> GTS::searchCS() {
     cout << "1. По названию\n";
     cout << "2. По проценту незадействованных цехов (диапазон)\n";
     cout << "3. По классу станции\n";
-    int filter = get_int_Input("Выберите вариант: ", 1, 3);
+    int filter = readNumber<int>("Выберите вариант: ", 1, 3);
 
     switch (filter) {
     case 1: {
@@ -150,12 +148,12 @@ set<int> GTS::searchCS() {
         return findByFilter(stations, checkStationName, name);
     }
     case 2: {
-        double minPct = get_double_Input("Нижняя граница процента (0..100): ", 0, 100);
-        double maxPct = get_double_Input("Верхняя граница процента: ", minPct, 100);
+        double minPct = readNumber<double>("Нижняя граница процента (0..100): ", 0, 100);
+        double maxPct = readNumber<double>("Верхняя граница процента: ", minPct, 100);
         return findByFilter(stations, checkUnusedPercentage, Range{minPct, maxPct});
     }
     case 3: {
-        int cls = get_int_Input("Класс станции (1-3): ", 1, 3);
+        int cls = readNumber<int>("Класс станции (1-3): ", 1, 3);
         return findByFilter(stations, checkStationClass, cls);
     }
     }
@@ -168,7 +166,7 @@ void GTS::redactPipes(const set<int>& targets) {
     cout << "2. Изменить длину\n";
     cout << "3. Изменить диаметр\n";
     cout << "4. Изменить статус ремонта\n";
-    int op = get_int_Input("Выбор операции: ", 1, 4);
+    int op = readNumber<int>("Выбор операции: ", 1, 4);
 
     switch (op) {
     case 1: {
@@ -177,31 +175,28 @@ void GTS::redactPipes(const set<int>& targets) {
             auto& pipe = pipes.at(id);
             pipe.setKilometerMark(prefix + pipe.getKilometerMark());
         }
-        cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 2: {
-        double len = get_double_Input("Новая длина: ", 0.000001, 100000);
+        double len = readNumber<double>("Новая длина: ", 0.000001, 100000);
         for (int id : targets)
             pipes.at(id).setLength(len);
-        cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 3: {
-        int d = get_int_Input("Новый диаметр: ", 1, 100000);
+        int d = readNumber<int>("Новый диаметр: ", 1, 100000);
         for (int id : targets)
             pipes.at(id).setDiameter(d);
-        cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     case 4: {
-        int r = get_int_Input("Новый статус (1 - В ремонте, 0 - В работе): ", 0, 1);
+        int r = readNumber<int>("Новый статус (1 - В ремонте, 0 - В работе): ", 0, 1);
         for (int id : targets)
             pipes.at(id).setInRepair(r == 1);
-        cout << "Обновлено труб: " << targets.size() << '\n';
         break;
     }
     }
+    cout << "Обновлено труб: " << targets.size() << '\n';
 }
 
 void GTS::redactCS(const set<int>& targets) {
@@ -210,7 +205,7 @@ void GTS::redactCS(const set<int>& targets) {
     cout << "2. Изменить общее количество цехов\n";
     cout << "3. Изменить количество работающих цехов\n";
     cout << "4. Изменить класс станции\n";
-    int op = get_int_Input("Выбор операции: ", 1, 4);
+    int op = readNumber<int>("Выбор операции: ", 1, 4);
 
     switch (op) {
     case 1: {
@@ -219,43 +214,40 @@ void GTS::redactCS(const set<int>& targets) {
             auto& station = stations.at(id);
             station.setName(prefix + station.getName());
         }
-        cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
     case 2: {
-        int w = get_int_Input("Новое общее количество цехов: ", 1, 100);
+        int w = readNumber<int>("Новое общее количество цехов: ", 1, 100);
         for (int id : targets) {
             auto& station = stations.at(id);
             station.setWorkshopsNumbers(w);
             if (station.getWorkWorkshopNumbers() > w)
                 station.setWorkWorkshopNumbers(w);
         }
-        cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
     case 3: {
-        int w = get_int_Input("Новое количество работающих цехов: ", 0, 100);
+        int w = readNumber<int>("Новое количество работающих цехов: ", 0, 100);
         for (int id : targets) {
             auto& station = stations.at(id);
             station.setWorkWorkshopNumbers(min(w, station.getWorkshopsNumbers()));
         }
-        cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
     case 4: {
-        int cls = get_int_Input("Новый класс станции (1-3): ", 1, 3);
+        int cls = readNumber<int>("Новый класс станции (1-3): ", 1, 3);
         for (int id : targets)
             stations.at(id).setStationClass(cls);
-        cout << "Обновлено КС: " << targets.size() << '\n';
         break;
     }
     }
+    cout << "Обновлено КС: " << targets.size() << '\n';
 }
 
 static bool showAll() {
     cout << "\n1. Показать все объекты\n";
     cout << "2. Поиск по фильтру\n";
-    return get_int_Input("Выберите: ", 1, 2) == 1;
+    return readNumber<int>("Выберите: ", 1, 2) == 1;
 }
 
 // 0 — отмена, 1 — удаление, 2 — индивидуальное редактирование, 3 — пакетное.
@@ -265,7 +257,7 @@ static int chooseAction(const set<int>& found, const string& objName, set<int>& 
     cout << "3. Удалить все\n";
     cout << "4. Удалить по ID\n";
     cout << "0. Отмена\n";
-    int act = get_int_Input("Выберите действие: ", 0, 4);
+    int act = readNumber<int>("Выберите действие: ", 0, 4);
 
     if (act == 0) return 0;
 
@@ -287,7 +279,7 @@ static int chooseAction(const set<int>& found, const string& objName, set<int>& 
     cout << "1. Пакетное редактирование выбранных объектов\n";
     cout << "2. Индивидуальное редактирование каждого объекта\n";
     cout << "0. Отмена\n";
-    int mode = get_int_Input("Выберите режим: ", 0, 2);
+    int mode = readNumber<int>("Выберите режим: ", 0, 2);
     if (mode == 1) return 3;
     if (mode == 2) return 2;
     return 0;
@@ -365,99 +357,48 @@ void GTS::saveData() {
     if (!out.is_open()) { cout << "Ошибка открытия файла\n"; return; }
 
     out << setprecision(numeric_limits<double>::max_digits10);
-    out << "PIPES\n";
-    for (const auto& [id, p] : pipes) {
-        out << p.getId() << '\n' << p.getKilometerMark() << '\n'
-            << p.getLength() << '\n' << p.getDiameter() << '\n'
-            << p.isInRepair() << "\n";
-    }
-    out << "STATIONS\n";
-    for (const auto& [id, c] : stations) {
-        out << c.getId() << '\n' << c.getName() << '\n'
-            << c.getWorkshopsNumbers() << '\n' << c.getWorkWorkshopNumbers() << '\n'
-            << c.getStationClass() << "\n";
-    }
+    out << pipes.size() << '\n';
+    for (const auto& [id, pipe] : pipes) out << pipe;
+    out << stations.size() << '\n';
+    for (const auto& [id, station] : stations) out << station;
     out.close();
     cout << (out ? "Сохранено\n" : "Ошибка записи файла\n");
-}
-
-
-static istringstream readField(istream& in) {
-    string line;
-    getline(in, line);
-    return istringstream(line);
 }
 
 void GTS::loadData() {
     string filename = get_string_Input("Имя файла для загрузки: ");
     ifstream in(filename);
-    if (!in.is_open()) { cout << "Ошибка открытия файла\n"; return; }
+    if (!in) { cout << "Ошибка открытия файла\n"; return; }
 
-    string line;
-    if (!getline(in, line) || line != "PIPES") {
-        cout << "Ошибка загрузки: ожидался заголовок PIPES\n";
+    pipes.clear();
+    stations.clear();
+    Pipe::resetIds();
+    CS::resetIds();
+
+    int count;
+    if (!(in >> count) || count < 0) {
+        cout << "Ошибка загрузки файла\n";
         return;
     }
-
-    unordered_map<int, Pipe> loadedPipes;
-    unordered_map<int, CS> loadedStations;
-    bool readingStations = false;
-    int maxPipeId = 0;
-    int maxCSId = 0;
-    int lineNumber = 1;
-    while (getline(in, line)) {
-        ++lineNumber;
-        if (line == "STATIONS" && !readingStations) {
-            readingStations = true;
-            continue;
-        }
-
-        istringstream idField(line);
-        int id;
-        string name;
-        bool valid = false;
-        if (idField >> id && (idField >> ws).eof() &&
-            id > 0 && id < numeric_limits<int>::max() && getline(in, name) && !name.empty()) {
-            auto first = readField(in);
-            auto second = readField(in);
-            auto third = readField(in);
-            if (readingStations) {
-                int total, active, stationClass;
-                if (first >> total && (first >> ws).eof() &&
-                    second >> active && (second >> ws).eof() &&
-                    third >> stationClass && (third >> ws).eof() &&
-                    total >= 1 && total <= 100 && active >= 0 && active <= total &&
-                    stationClass >= 1 && stationClass <= 3) {
-                    valid = loadedStations.try_emplace(id, id, name, total, active, stationClass).second;
-                    if (valid) maxCSId = max(maxCSId, id);
-                }
-            } else {
-                double length;
-                int diameter, repair;
-                if (first >> length && (first >> ws).eof() &&
-                    second >> diameter && (second >> ws).eof() &&
-                    third >> repair && (third >> ws).eof() &&
-                    isfinite(length) && length > 0 && length <= 100000 &&
-                    diameter >= 1 && diameter <= 100000 && (repair == 0 || repair == 1)) {
-                    valid = loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1).second;
-                    if (valid) maxPipeId = max(maxPipeId, id);
-                }
-            }
-        }
-        if (!valid) {
-            cout << "Ошибка загрузки: некорректная запись в строке " << lineNumber << '\n';
+    for (int i = 0; i < count; ++i) {
+        Pipe pipe{};
+        if (!(in >> pipe) || !pipes.emplace(pipe.getId(), pipe).second) {
+            cout << "Ошибка загрузки файла\n";
             return;
         }
-        lineNumber += 4;
-    }
-    if (in.bad() || !in.eof() || !readingStations) {
-        cout << "Ошибка загрузки: не удалось прочитать обе секции\n";
-        return;
     }
 
-    pipes.swap(loadedPipes);
-    stations.swap(loadedStations);
-    Pipe::reserveId(maxPipeId);
-    CS::reserveId(maxCSId);
+    if (!(in >> count) || count < 0) {
+        cout << "Ошибка загрузки файла\n";
+        return;
+    }
+    for (int i = 0; i < count; ++i) {
+        CS station{};
+        if (!(in >> station) || !stations.emplace(station.getId(), station).second) {
+            cout << "Ошибка загрузки файла\n";
+            return;
+        }
+    }
+
     cout << "Загружено. Труб: " << pipes.size() << ", КС: " << stations.size() << '\n';
 }

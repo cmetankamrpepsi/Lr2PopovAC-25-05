@@ -1,4 +1,5 @@
 #pragma once
+#include <iosfwd>
 #include <string>
 
 class CS {
@@ -11,10 +12,12 @@ class CS {
     int work_workshop_numbers;
     int stationClass;
 public:
-    static void reserveId(int maxId);
+    static void resetIds() { nextId = 1; }
 
     CS(const std::string& name, int workshops, int working, int station);
-    CS(int loadedId, const std::string& name, int workshops, int working, int station);
+    CS() = default;
+    friend std::ostream& operator<<(std::ostream& out, const CS& object);
+    friend std::istream& operator>>(std::istream& in, CS& object);
 
     int getId() const;
     const std::string& getName() const;

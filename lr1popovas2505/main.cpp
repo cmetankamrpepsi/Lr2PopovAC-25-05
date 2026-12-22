@@ -56,7 +56,7 @@ static void runMenu() {
         cout << "7. Загрузить данные\n";
         cout << "0. Выход\n";
 
-        int choice = get_int_Input("Ваш выбор: ", 0, 7);
+        int choice = readNumber<int>("Ваш выбор: ", 0, 7);
 
         switch (choice) {
         case 1: gts.addPipe(inputPipe()); break;

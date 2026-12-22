@@ -1,23 +1,19 @@
 #include "utils.hpp"
-#include <iostream>
-#include <sstream>
-#include <algorithm>
+#include <fstream>
 #include <filesystem>
-#include <chrono>
 #include <ctime>
 #include <limits>
 #include <stdexcept>
 
 using namespace std;
 
-ofstream g_logFile;
+static ofstream g_logFile;
 
 bool initLogFile() {
     error_code error;
     filesystem::create_directories("logs", error);
     if (error) return false;
-    auto now = chrono::system_clock::now();
-    time_t timeNow = chrono::system_clock::to_time_t(now);
+    time_t timeNow = time(nullptr);
     tm localTime;
     localtime_s(&localTime, &timeNow);
     char timeBuffer[64];
@@ -26,7 +22,7 @@ bool initLogFile() {
     return g_logFile.is_open();
 }
 
-static string readInputLine() {
+string readInputLine() {
     string line;
     if (!getline(cin, line)) throw EndOfInput{};
     if (g_logFile.is_open()) {
@@ -34,29 +30,6 @@ static string readInputLine() {
         if (!g_logFile) throw runtime_error("Не удалось записать ввод в журнал");
     }
     return line;
-}
-
-template<typename T>
-static T readNumber(const string& prompt, T minimum, T maximum) {
-    while (true) {
-        cout << prompt << endl;
-        string line = readInputLine();
-        replace(line.begin(), line.end(), ',', '.');
-        stringstream input(line);
-        T value;
-        char extra;
-        if (input >> value && !(input >> extra) && value >= minimum && value <= maximum)
-            return value;
-        cout << "Ошибка. Введите число от " << minimum << " до " << maximum << ".\n";
-    }
-}
-
-int get_int_Input(const string& prompt, int minimum, int maximum) {
-    return readNumber(prompt, minimum, maximum);
-}
-
-double get_double_Input(const string& prompt, double minimum, double maximum) {
-    return readNumber(prompt, minimum, maximum);
 }
 
 string get_string_Input(const string& prompt) {
@@ -73,7 +46,7 @@ std::set<int> inputIds(const std::set<int>& found, const std::string& objName) {
     std::set<int> targets;
 
     while (true) {
-        int id = get_int_Input("ID: ", 0, numeric_limits<int>::max() - 1);
+        int id = readNumber<int>("ID: ", 0, numeric_limits<int>::max() - 1);
         if (id == 0) break;
 
         if (found.find(id) == found.end()) {

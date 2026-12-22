@@ -14,15 +14,27 @@ int Pipe::generateId() {
     return nextId++;
 }
 
-void Pipe::reserveId(int maxId) {
-    nextId = maxId + 1;
-}
-
 Pipe::Pipe(const string& km, double len, int diam, bool repair)
     : id(generateId()), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {}
 
-Pipe::Pipe(int loadedId, const string& km, double len, int diam, bool repair)
-    : id(loadedId), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {}
+ostream& operator<<(ostream& out, const Pipe& pipe) {
+    return out << pipe.id << '\n' << pipe.kilometer_mark << '\n'
+               << pipe.length << '\n' << pipe.diameter << '\n'
+               << pipe.inRepair << '\n';
+}
+
+istream& operator>>(istream& in, Pipe& pipe) {
+    in >> pipe.id;
+    in.ignore(numeric_limits<streamsize>::max(), '\n');
+    getline(in, pipe.kilometer_mark);
+    if (in >> pipe.length >> pipe.diameter >> pipe.inRepair) {
+        if (pipe.id == numeric_limits<int>::max())
+            in.setstate(ios::failbit);
+        else if (pipe.id >= Pipe::nextId)
+            Pipe::nextId = pipe.id + 1;
+    }
+    return in;
+}
 
 int Pipe::getId() const { return id; }
 const string& Pipe::getKilometerMark() const { return kilometer_mark; }
@@ -52,9 +64,9 @@ void Pipe::setInRepair(bool repair) { inRepair = repair; }
 
 Pipe inputPipe() {
     string km = get_string_Input("Введите название/отметку трубы: ");
-    double len = get_double_Input("Введите длину трубы: ", 0.000001, 100000);
-    int diam = get_int_Input("Введите диаметр трубы: ", 1, 100000);
-    int choice = get_int_Input("Труба в ремонте? (1 - Да, 0 - Нет): ", 0, 1);
+    double len = readNumber<double>("Введите длину трубы: ", 0.000001, 100000);
+    int diam = readNumber<int>("Введите диаметр трубы: ", 1, 100000);
+    int choice = readNumber<int>("Труба в ремонте? (1 - Да, 0 - Нет): ", 0, 1);
     return Pipe(km, len, diam, choice == 1);
 }
 
@@ -69,11 +81,11 @@ void printPipe(const Pipe& p) {
 void editPipe(Pipe& p) {
     cout << "\nРедактирование трубы ID " << p.getId() << '\n';
     cout << "1. Изменить название/отметку\n2. Изменить длину\n3. Изменить диаметр\n4. Изменить статус ремонта\n";
-    int choice = get_int_Input("Ваш выбор: ", 1, 4);
+    int choice = readNumber<int>("Ваш выбор: ", 1, 4);
     switch (choice) {
     case 1: p.setKilometerMark(get_string_Input("Новое название: ")); break;
-    case 2: p.setLength(get_double_Input("Новая длина: ", 0.000001, 100000)); break;
-    case 3: p.setDiameter(get_int_Input("Новый диаметр: ", 1, 100000)); break;
-    case 4: p.setInRepair(get_int_Input("В ремонте? (1 - Да, 0 - Нет): ", 0, 1) == 1); break;
+    case 2: p.setLength(readNumber<double>("Новая длина: ", 0.000001, 100000)); break;
+    case 3: p.setDiameter(readNumber<int>("Новый диаметр: ", 1, 100000)); break;
+    case 4: p.setInRepair(readNumber<int>("В ремонте? (1 - Да, 0 - Нет): ", 0, 1) == 1); break;
     }
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <iosfwd>
 #include <string>
 
 class Pipe {
@@ -11,10 +12,12 @@ class Pipe {
     int diameter;
     bool inRepair;
 public:
-    static void reserveId(int maxId);
+    static void resetIds() { nextId = 1; }
 
     Pipe(const std::string& km, double len, int diam, bool repair);
-    Pipe(int loadedId, const std::string& km, double len, int diam, bool repair);
+    Pipe() = default;
+    friend std::ostream& operator<<(std::ostream& out, const Pipe& object);
+    friend std::istream& operator>>(std::istream& in, Pipe& object);
 
     int getId() const;
     const std::string& getKilometerMark() const;
